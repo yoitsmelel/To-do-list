@@ -1,2 +1,152 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+import sys
+#  By using sys we can use sys.argv and sys.exit() which is basically to interact with the system
+from PyQt6.QtWidgets import QApplication, QMainWindow, QLabel,QLineEdit, QTextEdit, QVBoxLayout,QWidget,QPushButton
+#  QApplication- It manages the application
+#  QMainWindow- Main window of our app
+# QLabel- A widget to display text
+# QVBoxLayout- Vertically arrange widgets
+# QWidget- A basic widget to hold other widgets
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QPixmap, QFontDatabase, QFont
+# Imports Qt which contains useful constants and enumerations eg.Qt.AlignCenter
+class WelcomeWindow(QMainWindow):
+    # creates a class that inherits from QMainWindow
+    def __init__(self):
+    # This is the constructor. It initializes our window.
+      super().__init__()
+     # Calls the constructor of parent class first which means basic window setup happens before we add our custom stuff
+      self.initUI()
+    # This calls our own custom method to set up the user interface
+    def initUI(self):
+        # does the visual part
+        self.setWindowTitle('To-do List')
+        self.setGeometry(250, 100, 1000, 700)
+        self.setStyleSheet("background-color:#FFF2E0")
+        # Create central widget and layout
+        central_widget=QWidget()
+        self.setCentralWidget(central_widget)
+        layout= QVBoxLayout()
+        central_widget.setLayout(layout)
+
+        # add some spacing at the top
+        layout.addStretch()
+
+        title_label=QLabel('My To-do List')
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_label.setStyleSheet("""
+            color: #A47148;
+            padding:20px
+        """)
+        title_label.setFont(QFont(font_family,56))
+        layout.addWidget(title_label)
+         # Add image
+        # image_label=QLabel()
+        # pixmap=QPixmap(r"C:\Users\Dell\OneDrive\Desktop\todo.png")
+        # image_label.setPixmap(pixmap)
+        # # image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # image_label.setScaledContents(True)
+        # image_label.setFixedSize(100,100)
+        # layout.addWidget(image_label)
+        # Add start button
+        start_button=QPushButton('Start')
+        start_button.setFont(QFont(font_family,20))
+        start_button.setStyleSheet("""
+            QPushButton{
+             color:#ffffff;
+             padding:5px 30px;
+             border-radius:10px;
+             border:2px solid white;
+            }
+            QPushButton:hover{
+             background-color:#A47148;
+            }
+        """)
+        start_button.clicked.connect(self.open_todo_window)
+        layout.addWidget(start_button,alignment=Qt.AlignmentFlag.AlignCenter)
+
+        # Add spacing on the bottom
+        layout.addStretch()
+    def open_todo_window(self):
+    #    close welcome window and open todo window
+     self.todo_window=TodoWindow()
+     self.todo_window.show()
+     self.close()
+class TodoWindow(QMainWindow):
+   def __init__(self):
+      super().__init__()
+      self.initUI()
+   def initUI(self):
+      self.setWindowTitle('My to-do list')
+      self.setGeometry(250, 100, 1000, 700)
+      self.setStyleSheet('background-color:#FFF2E0')
+
+
+     #   create central widget and layout
+      central_widget=QWidget()
+      self.setCentralWidget(central_widget)
+      layout=QVBoxLayout()
+      central_widget.setLayout(layout)
+
+      title_label=QLabel("Hello there!\n Ready to plan your day?")
+      title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+      title_label.setFont(QFont(font_family,64))
+      title_label.setStyleSheet("""
+          font-size:24px;
+          font-weight:bold;
+          color:#A47148;
+      """)
+       
+      layout.addWidget(title_label)
+      layout.addStretch() 
+      
+
+      task_container=QWidget()#This is the white box
+      task_container.setStyleSheet("""
+         border-radius:10px;
+         border: 2px solid #A47148;                            
+       """)
+      task_container.setMinimumSize(400,500)
+      task_container.setMaximumSize(400,500)
+      
+
+      container_layout=QVBoxLayout()
+      
+      container_layout.setSpacing(0)
+      task_container.setLayout(container_layout)
+      
+      
+      the_list=QLabel("Tasks")
+    #   the_list.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+      #we used HCenter for the text to be in the middle
+      the_list.setStyleSheet("""
+         font-size: 24px;
+         font-weight:bold;
+         color:#A47148;
+         border:none;
+     """)
+      container_layout.addWidget(the_list,alignment=Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignHCenter)
+      layout.addWidget(task_container,alignment=Qt.AlignmentFlag.AlignLeft)
+      
+      tasks=QTextEdit()
+      tasks.setPlaceholderText('Write a new task')
+      tasks.setStyleSheet("""
+        QTextEdit{ 
+         color:#A47148;
+         border:none;
+         background-color:transparent;
+         font-size:16px;     
+        }                 
+     """)
+      container_layout.addWidget(tasks)
+
+
+if __name__=='__main__':
+    # This checks if the script is being run directly
+    app=QApplication(sys.argv)
+    # sys.argv passes command-line arguments
+    # Load font
+    font_id=QFontDatabase.addApplicationFont(r"C:\Users\Dell\Downloads\fonts\MyFont.otf")
+    font_family=QFontDatabase.applicationFontFamilies(font_id)[0]
+    window=WelcomeWindow()
+    window.show()
+    sys.exit(app.exec())
